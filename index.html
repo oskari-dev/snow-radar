@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snow Radar</title>
+<meta name="description" content="Wo lohnt sich Skifahren? Live-Ranking der Skigebiete in den Alpen nach Neuschnee, Sonne, Wind und Temperatur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sportlich, klar, wie eine gute Pistentafel am Lift
+   IDEA: die Anzeigetafel an der Talstation, nur ehrlich und fuer alle Gebiete
+   PICTURE: Siegergebiet gross mit Bergsilhouette und Score, darunter die Rangliste
+   COLOUR and TYPE: Schneeweiss, Pistenblau, Markierungsrot; Barlow Condensed + Inter
+   LAYOUT: Tage und Regionen oben, Sieger, Liste, Erklaerung, TikTok-Karte als Overlay */
+:root{color-scheme:light dark;--bg:light-dark(#f6f9fc,#0c131c);--card:light-dark(#fff,#151f2b);--ink:light-dark(#0f1b2d,#e9f0f8);--mute:light-dark(#5a6b80,#93a4b8);--line:light-dark(#dce5ef,#243244);--blue:#1f5fbf;--blue2:light-dark(#e6effa,#16263b);--red:#d7263d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--blue);color:#fff;padding:22px 0 18px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:40px;font-weight:800;letter-spacing:.5px}
+header p{margin:2px 0 0;opacity:.85;font-size:15px}
+.btn{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.btn:focus-visible,.chip:focus-visible,.star:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.row{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
+.chip{flex:none;font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{font-weight:400;opacity:.7;margin-left:4px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:20px 0}
+.hero .pic{position:relative;min-height:300px;background:linear-gradient(#7fb3f0,#d8e9fb)}
+:root[data-theme=dark] .hero .pic{background:linear-gradient(#0b2547,#25496f)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero .pic{background:linear-gradient(#0b2547,#25496f)}}
+.hero .pic svg{position:absolute;inset:0;width:100%;height:100%}
+.score{position:absolute;right:18px;top:16px;background:var(--red);color:#fff;border-radius:16px;padding:8px 16px;text-align:center}
+.score b{display:block;font:800 clamp(44px,8vw,64px)/1 "Barlow Condensed",sans-serif}
+.score span{font-size:13px}
+.hero .txt{padding:24px clamp(18px,3vw,32px);display:flex;flex-direction:column;gap:12px;justify-content:center}
+.kicker{color:var(--red);font-weight:700;font-size:15px}
+.hero h2{font-size:clamp(34px,5vw,52px);font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--blue2);border-radius:12px;padding:8px 10px}
+.stat b{display:block;font:800 26px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--blue2);color:var(--blue);white-space:nowrap}
+:root[data-theme=dark] .tag{color:#8fb8ff}
+.tag.bad{color:var(--red);background:light-dark(#fde8eb,#3a1820)}
+h2.sec{font-size:30px;font-weight:800;margin:28px 0 10px}
+.list{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto 44px;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px 10px 14px}
+.rank{font:800 26px "Barlow Condensed",sans-serif;color:var(--mute);text-align:center}
+.name{font-weight:700;font-size:17px}
+.name small{font-weight:400;color:var(--mute);margin-left:6px}
+.mini{font-size:13px;color:var(--mute);display:flex;gap:12px;flex-wrap:wrap;margin-top:2px}
+.mini span{white-space:nowrap}
+.meter{height:6px;border-radius:3px;background:var(--blue2);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--blue);border-radius:3px;transition:width .6s}
+.pts{font:800 34px/1 "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.star{width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:24px;color:var(--mute);border-radius:50%}
+.star[aria-pressed=true]{color:#f2a900}
+.msg{padding:40px 16px;text-align:center;color:var(--mute)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.how b{font:800 22px "Barlow Condensed",sans-serif;display:block}
+footer{color:var(--mute);font-size:14px;padding:30px 0 50px}
+footer a{color:inherit}
+/* TikTok-Karte */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(5,10,20,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+.ov.on{display:flex}
+.tt{aspect-ratio:9/16;height:min(78vh,170vw);max-width:94vw;border-radius:22px;overflow:hidden;position:relative;color:#fff;background:linear-gradient(#0b2a5c 0%,#1f5fbf 55%,#9cc6f5 100%);display:flex;flex-direction:column;padding:7% 7% 6%}
+.tt svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:38%}
+.tt .h{font:800 clamp(28px,5.6vh,48px)/1 "Barlow Condensed",sans-serif;position:relative}
+.tt .d{font-size:clamp(14px,2.1vh,18px);opacity:.9;margin:6px 0 4%;position:relative}
+.tt .e{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:rgba(255,255,255,.14);border-radius:14px;padding:3% 4%;margin-bottom:3%;backdrop-filter:blur(4px)}
+.tt .e .n{font:800 clamp(22px,3.6vh,32px)/1 "Barlow Condensed",sans-serif}
+.tt .e .w{font-size:clamp(12px,1.7vh,15px);opacity:.92}
+.tt .e .p{font:800 clamp(30px,5vh,44px)/1 "Barlow Condensed",sans-serif;background:var(--red);border-radius:10px;padding:4px 10px}
+.tt .e .r{font:800 clamp(26px,4.4vh,38px)/1 "Barlow Condensed",sans-serif;opacity:.7}
+.tt .f{margin-top:auto;position:relative;color:#0b2a5c;font-weight:700;font-size:clamp(14px,2.2vh,19px);text-align:center}
+.ovc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;color:#fff;font-size:14px;align-items:center}
+.ovc input{font:16px Inter,sans-serif;min-height:44px;border-radius:999px;border:0;padding:0 14px;width:170px}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.hero .pic{min-height:200px}h1{font-size:34px}}
+@media(max-width:430px){.item{grid-template-columns:24px minmax(0,1fr) auto 40px;gap:8px;padding-left:8px}.rank{font-size:20px}.pts{font-size:28px}.stats{gap:6px}.stat b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>Snow Radar</h1><p>Wo lohnt sich Skifahren? Live-Ranking für die Alpen.</p></div>
+  <button class="btn" id="ttBtn">TikTok-Karte</button>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="row" id="days" aria-label="Tag wählen"></div>
+  <div class="row" id="regs" aria-label="Region wählen"></div>
+</div></div>
+
+<main class="wrap">
+  <div id="out"><p class="msg">Lade Wetterdaten für 40 Skigebiete …</p></div>
+
+  <h2 class="sec">So wird der Score berechnet</h2>
+  <div class="how">
+    <div><b>Neuschnee · 30</b>Schneefall der letzten 3 Tage, frischer zählt mehr. Ab ca. 25 cm volle Punkte.</div>
+    <div><b>Sonne · 35</b>Sonnenstunden im Verhältnis zur Tageslänge. Gute Sicht ist auf der Piste alles.</div>
+    <div><b>Wind · 20</b>Böen unter 25 km/h volle Punkte. Ab ca. 60 km/h stehen oft Lifte still.</div>
+    <div><b>Temperatur · 15</b>Ideal zwischen −15 und +4 °C. Darüber wird es sulzig, darunter bitterkalt.</div>
+  </div>
+  <p style="color:var(--mute);font-size:14px">Wenig Schnee auf der Piste (Modell unter 20 cm) gibt Abzug. Werte gelten für den oberen Teil des Skigebiets.</p>
+</main>
+
+<footer><div class="wrap">
+  Wetterdaten: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Das ist eine Vorhersage. Pisten- und Liftstatus immer beim Skigebiet prüfen.
+</div></footer>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="TikTok-Karte">
+  <div class="tt" id="tt"></div>
+  <div class="ovc">
+    <label for="handle">Dein Name:</label><input id="handle" placeholder="@deinname" maxlength="30">
+    <button class="btn ghost" id="ovClose">Schliessen</button>
+  </div>
+  <div class="ovc">Mach einen Screenshot und poste ihn als Story oder im Video.</div>
+</div>
+
+<script>
+{
+// Name, Land, Breite, Laenge, Gipfel m, Tal m
+const R=[
+["Ischgl","AT",46.97,10.29,2872,1377],["St. Anton","AT",47.13,10.27,2811,1304],["Lech Zürs","AT",47.21,10.14,2811,1450],
+["Sölden","AT",46.97,11.01,3340,1350],["Obergurgl","AT",46.87,11.03,3082,1793],["Kühtai","AT",47.21,11.02,2520,2020],
+["Stubaier Gletscher","AT",46.99,11.12,3210,1695],["Hintertuxer Gletscher","AT",47.07,11.68,3250,1500],["Mayrhofen","AT",47.17,11.86,2500,630],
+["SkiWelt Wilder Kaiser","AT",47.48,12.20,1957,620],["Kitzbühel","AT",47.45,12.39,2000,800],["Saalbach Hinterglemm","AT",47.39,12.64,2096,1003],
+["Kitzsteinhorn Kaprun","AT",47.19,12.69,3029,768],["Obertauern","AT",47.25,13.56,2313,1630],["Schladming","AT",47.39,13.69,2015,745],
+["Nassfeld","AT",46.56,13.28,2194,610],
+["Zermatt","CH",45.98,7.73,3883,1620],["Saas-Fee","CH",46.11,7.93,3600,1800],["Verbier","CH",46.10,7.23,3330,821],
+["Engelberg Titlis","CH",46.82,8.40,3028,1000],["Andermatt","CH",46.63,8.59,2961,1447],["Laax","CH",46.84,9.25,3018,1100],
+["Arosa Lenzerheide","CH",46.75,9.60,2865,1229],["Davos Klosters","CH",46.80,9.84,2844,810],["St. Moritz","CH",46.50,9.84,3057,1720],
+["Zugspitze","DE",47.42,10.98,2720,2000],["Garmisch Classic","DE",47.47,11.06,2050,700],["Oberstdorf Fellhorn","DE",47.36,10.24,1967,780],
+["Sudelfeld","DE",47.67,12.05,1563,800],["Feldberg","DE",47.87,8.00,1450,945],
+["Schnalstal","IT",46.75,10.80,3212,2011],["Livigno","IT",46.54,10.14,2798,1816],["Val Gardena","IT",46.56,11.73,2518,1236],
+["Alta Badia","IT",46.56,11.89,2550,1324],["Kronplatz","IT",46.74,11.95,2275,950],["Madonna di Campiglio","IT",46.23,10.83,2504,850],
+["Cervinia","IT",45.93,7.63,3480,2050],
+["Chamonix","FR",45.92,6.87,3842,1035],["Tignes","FR",45.47,6.91,3456,1550],["Val Thorens","FR",45.30,6.58,3230,1800]
+];
+const CN={AT:"Österreich",CH:"Schweiz",DE:"Deutschland",IT:"Italien",FR:"Frankreich"};
+const PAST=3, WD=["So","Mo","Di","Mi","Do","Fr","Sa"], WDL=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const elev=r=>Math.round(r[5]+(r[4]-r[5])*0.65);
+
+let data=null, day=null, reg=store.get("sr-reg","ALL"), favs=new Set(store.get("sr-favs",[]));
+
+function api(){
+  const q=new URLSearchParams({
+    latitude:R.map(r=>r[2]).join(","),longitude:R.map(r=>r[3]).join(","),elevation:R.map(elev).join(","),
+    daily:"snowfall_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,sunshine_duration,daylight_duration,weather_code",
+    hourly:"snow_depth",past_days:PAST,forecast_days:8,timezone:"Europe/Berlin"});
+  return "https://api.open-meteo.com/v1/forecast?"+q;
+}
+
+async function load(){
+  const c=store.get("sr-cache",null);
+  if(c&&Date.now()-c.t<60*60*1000&&c.v===2){data=c.d;return}
+  const res=await fetch(api());
+  if(!res.ok) throw new Error("HTTP "+res.status);
+  let d=await res.json(); if(!Array.isArray(d)) d=[d];
+  data=d.map(x=>({daily:x.daily,depth:x.hourly.snow_depth}));
+  store.set("sr-cache",{t:Date.now(),v:2,d:data});
+}
+
+function rate(x,i){
+  const D=x.daily, sf=D.snowfall_sum.map(v=>v||0);
+  const fresh=sf[i-1]+sf[i-2]*0.7+sf[i-3]*0.4+sf[i]*0.5;
+  const sun=(D.sunshine_duration[i]||0)/Math.max(D.daylight_duration[i]||1,1);
+  const gust=D.wind_gusts_10m_max[i]||0, tmax=D.temperature_2m_max[i], tmin=D.temperature_2m_min[i];
+  const depth=x.depth[i*24+12]??x.depth[i*24]??0;
+  const sSnow=Math.min(fresh/25,1)*30;
+  const sSun=Math.min(sun/0.75,1)*35;
+  const sWind=gust<=25?20:gust>=75?0:20*(75-gust)/50;
+  const sTemp=tmax>4?Math.max(0,15-(tmax-4)*4):tmin<-15?Math.max(0,15-(-15-tmin)*1.5):15;
+  const pen=(depth<0.2?15:depth<0.4?5:0)+Math.min(sf[i],20)*0.9;
+  const s=Math.max(0,Math.min(100,Math.round(sSnow+sSun+sWind+sTemp-pen)));
+  let tag="Solider Skitag",bad=false;
+  if(gust>=60){tag="Sturm – Lifte evtl. zu";bad=true}
+  else if(sf[i]>=10){tag="Schneefall – wenig Sicht";bad=true}
+  else if(fresh>=15&&sun>=0.5)tag="Powder + Sonne";
+  else if(fresh>=15)tag="Neuschnee";
+  else if(depth<0.2){tag="Wenig Schnee";bad=true}
+  else if(tmax>4){tag="Sulzig / weich";bad=true}
+  else if(sun>=0.7)tag="Kaiserwetter";
+  return {s,fresh:Math.round(fresh),sunH:Math.round((D.sunshine_duration[i]||0)/360)/10,gust:Math.round(gust),tmax:Math.round(tmax),depth:Math.round(depth*100),tag,bad};
+}
+
+function dates(){
+  return data[0].daily.time.map((t,i)=>{const[y,m,d]=t.split("-").map(Number);return{i,dt:new Date(y,m-1,d)}}).slice(PAST);
+}
+function dayLabel(i,long){
+  const t=data[0].daily.time[i].split("-").map(Number), dt=new Date(t[0],t[1]-1,t[2]);
+  const off=i-PAST, w=long?WDL[dt.getDay()]:WD[dt.getDay()];
+  const n=off===0?"Heute":off===1?"Morgen":w;
+  return {n,w,dm:dt.getDate()+"."+(dt.getMonth()+1)+"."};
+}
+
+function list(){
+  return R.map((r,k)=>({r,k,...rate(data[k],day)}))
+    .filter(o=>reg==="ALL"||(reg==="FAV"?favs.has(o.r[0]):o.r[1]===reg))
+    .sort((a,b)=>b.s-a.s||b.fresh-a.fresh);
+}
+
+function mountain(cap){
+  return `<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9dcf2"/></linearGradient>
+  <linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#3a5f8f"/><stop offset="1" stop-color="#22406a"/></linearGradient></defs>
+  <circle cx="110" cy="70" r="${cap?30:0}" fill="#fff6c9" opacity=".9"/>
+  <path d="M-10 300 L140 120 L210 190 L330 60 L450 170 L520 110 L620 220 L620 300Z" fill="url(#g2)"/>
+  <path d="M330 60 L285 112 L305 108 L322 124 L340 104 L362 118 L378 102Z M140 120 L112 154 L130 150 L146 160 L160 140Z M520 110 L496 138 L512 136 L526 146 L540 128Z" fill="#fff"/>
+  <path d="M-10 300 L90 210 L180 250 L300 170 L420 240 L520 200 L620 260 L620 300Z" fill="url(#g1)"/>
+  <path d="M300 170 C290 210 330 230 310 300" stroke="${"#d7263d"}" stroke-width="4" fill="none" stroke-dasharray="10 8" opacity=".8"/>
+  </svg>`;
+}
+
+function render(){
+  // Tage
+  $("#days").innerHTML=dates().map(({i})=>{const l=dayLabel(i);return `<button class="chip" data-d="${i}" aria-pressed="${i===day}">${l.n}<small>${l.dm}</small></button>`}).join("");
+  const regs=[["ALL","Alle"],...Object.entries(CN),["FAV","★ Favoriten"]];
+  $("#regs").innerHTML=regs.map(([k,v])=>`<button class="chip" data-r="${k}" aria-pressed="${k===reg}">${esc(v)}</button>`).join("");
+  const L=list(), lab=dayLabel(day,true);
+  if(!L.length){$("#out").innerHTML=`<p class="msg">${reg==="FAV"?"Noch keine Favoriten. Tippe auf den Stern bei einem Skigebiet.":"Keine Skigebiete gefunden."}</p>`;return}
+  const t=L[0];
+  const hero=`<section class="hero">
+    <div class="pic">${mountain(t.sunH>2)}<div class="score"><b>${t.s}</b><span>von 100</span></div></div>
+    <div class="txt">
+      <div class="kicker">Bester Spot · ${esc(lab.w)}, ${lab.dm}</div>
+      <h2>${esc(t.r[0])}</h2>
+      <div><span class="tag${t.bad?" bad":""}">${esc(t.tag)}</span> <span style="color:var(--mute);font-size:14px">${esc(CN[t.r[1]])} · Werte für ca. ${elev(t.r)} m</span></div>
+      <div class="stats">
+        <div class="stat"><b>${t.fresh} cm</b><span>Neuschnee</span></div>
+        <div class="stat"><b>${t.sunH} h</b><span>Sonne</span></div>
+        <div class="stat"><b>${t.tmax} °C</b><span>Max. Temp.</span></div>
+        <div class="stat"><b>${t.gust} km/h</b><span>Böen</span></div>
+        <div class="stat"><b>${t.depth} cm</b><span>Schneehöhe*</span></div>
+        <div class="stat"><b>${R.length}</b><span>Gebiete geprüft</span></div>
+      </div>
+      <span style="font-size:13px;color:var(--mute)">*Modellwert, kann von der offiziellen Pistenhöhe abweichen.</span>
+    </div></section>`;
+  const rows=L.map((o,n)=>`<li class="item">
+    <div class="rank">${n+1}</div>
+    <div><div class="name">${esc(o.r[0])}<small>${o.r[1]}</small></div>
+      <div class="mini"><span class="tag${o.bad?" bad":""}">${esc(o.tag)}</span><span>${o.fresh} cm neu</span><span>${o.sunH} h Sonne</span><span>${o.tmax} °C</span><span>${o.gust} km/h</span></div>
+      <div class="meter"><i style="width:${o.s}%"></i></div></div>
+    <div class="pts">${o.s}</div>
+    <button class="star" data-f="${esc(o.r[0])}" aria-pressed="${favs.has(o.r[0])}" aria-label="Favorit ${esc(o.r[0])}">${favs.has(o.r[0])?"★":"☆"}</button>
+  </li>`).join("");
+  $("#out").innerHTML=hero+`<h2 class="sec">Ranking ${esc(lab.w)}</h2><ol class="list">${rows}</ol>`;
+}
+
+function card(){
+  const L=list().slice(0,3), lab=dayLabel(day,true), h=$("#handle").value.trim();
+  $("#tt").innerHTML=`<div class="h">Top 3 Skigebiete<br>${esc(lab.w)}</div>
+    <div class="d">${lab.dm} · ${reg==="ALL"?"Alpen":reg==="FAV"?"Meine Favoriten":esc(CN[reg])} · ${R.length} Gebiete gecheckt</div>
+    ${L.map((o,n)=>`<div class="e"><div class="r">${n+1}</div><div><div class="n">${esc(o.r[0])}</div><div class="w">${esc(o.tag)} · ${o.fresh} cm neu · ${o.sunH} h Sonne</div></div><div class="p">${o.s}</div></div>`).join("")}
+    ${mountain(false).replace('preserveAspectRatio="xMidYMax slice"','preserveAspectRatio="none"')}
+    <div class="f">${h?esc(h)+" · ":""}Snow Radar</div>`;
+}
+
+document.addEventListener("click",e=>{
+  const d=e.target.closest("[data-d]"),r=e.target.closest("[data-r]"),f=e.target.closest("[data-f]");
+  if(d){day=+d.dataset.d;render()}
+  if(r){reg=r.dataset.r;store.set("sr-reg",reg);render()}
+  if(f){const n=f.dataset.f;favs.has(n)?favs.delete(n):favs.add(n);store.set("sr-favs",[...favs]);render()}
+});
+$("#ttBtn").onclick=()=>{if(!data)return;card();$("#ov").classList.add("on")};
+$("#ovClose").onclick=()=>$("#ov").classList.remove("on");
+$("#ov").onclick=e=>{if(e.target.id==="ov")$("#ov").classList.remove("on")};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#ov").classList.remove("on")});
+$("#handle").value=store.get("sr-handle","");
+$("#handle").oninput=e=>{store.set("sr-handle",e.target.value);card()};
+
+load().then(()=>{
+  // Standard: naechster Samstag, sonst heute
+  const ds=dates(), sat=ds.find(x=>x.dt.getDay()===6), today=new Date().getDay();
+  day=(today===0||today===6)?PAST:(sat?sat.i:PAST);
+  if(reg==="FAV"&&!favs.size)reg="ALL";
+  render();
+}).catch(err=>{
+  $("#out").innerHTML=`<p class="msg">Wetterdaten konnten nicht geladen werden (${esc(err.message)}).<br><button class="btn" onclick="location.reload()">Nochmal versuchen</button></p>`;
+});
+}
+</script>
+</body>
+</html>
