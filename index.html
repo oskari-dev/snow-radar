@@ -66,6 +66,33 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffb703;outline-offse
 .cam{align-self:flex-start;min-height:44px;color:var(--lnk);border-color:var(--lnk);text-decoration:none}
 .camlink{color:var(--lnk);font-weight:600;text-decoration:none;padding:6px 0}
 .camlink:hover,.cam:hover{text-decoration:underline}
+.item{cursor:pointer}.item:hover{border-color:var(--lnk)}
+.hero .txt h2{cursor:pointer}
+.rankhead{display:flex;gap:10px 16px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin:26px 0 10px}
+.rankhead h2.sec{margin:0}
+#q{font:16px Inter,sans-serif;min-height:46px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 18px;width:min(320px,100%)}
+.ov.sheet{justify-content:flex-end;padding:0}
+.det{border-radius:22px 22px 0 0;width:min(620px,100%);max-height:90vh;padding:20px 20px 28px}
+@media(min-width:700px){.ov.sheet{justify-content:center;padding:12px}.det{border-radius:22px}}
+.dhead{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--blue2);color:var(--ink);font-size:24px;cursor:pointer;line-height:1}
+.week{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.wd{border:2px solid transparent;border-radius:12px;padding:6px 0;text-align:center;cursor:pointer;font:600 12px Inter,sans-serif;color:var(--ink);background:var(--blue2)}
+.wd b{display:block;font:800 22px/1.1 "Barlow Condensed",sans-serif}
+.wd.hi{background:var(--blue);color:#fff}
+.wd[aria-pressed=true]{border-color:var(--red)}
+.wd i{display:block;font-style:normal;font-size:10px;font-weight:700;color:var(--red);min-height:13px}
+.wd.hi i{color:#fff}
+.brk{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:108px minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:14px}
+.br .meter{margin:0;height:10px;border-radius:5px}
+.br span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.acts .btn{text-decoration:none}
+.btn.line{background:var(--blue2);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:600;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:430px){.wd b{font-size:19px}.br{grid-template-columns:90px minmax(0,1fr) 52px}}
 .near{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:15px;display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
 .near b{font-weight:700}
 h2.sec{font-size:30px;font-weight:800;margin:26px 0 10px}
@@ -125,6 +152,7 @@ footer a{color:inherit}
   <div><h1>Snow Radar</h1><p>Das beste Skigebiet in deiner Nähe.</p></div>
   <div class="hbtns">
     <button class="btn soft" id="placeBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="placeName">Ort wählen</span></button>
+    <button class="btn soft" id="shareBtn" aria-label="App teilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Teilen</button>
     <button class="btn" id="ttBtn">TikTok-Karte</button>
   </div>
 </div></header>
@@ -136,6 +164,11 @@ footer a{color:inherit}
 
 <main class="wrap">
   <div id="out"><p class="msg">Lade Wetterdaten …</p></div>
+  <div id="rankBox" hidden>
+    <div class="rankhead"><h2 class="sec" id="rankH"></h2><input id="q" type="search" placeholder="Skigebiet suchen" aria-label="Skigebiet suchen" autocomplete="off"></div>
+    <ol class="list" id="rows"></ol>
+    <div id="moreBox"></div>
+  </div>
 
   <h2 class="sec">So funktioniert der Score</h2>
   <div class="how">
@@ -167,6 +200,8 @@ footer a{color:inherit}
   </div>
 </div>
 
+<div class="ov sheet" id="detOv" role="dialog" aria-modal="true" aria-labelledby="detH"><div class="dlg det" id="det"></div></div>
+<div class="toast" id="toast" role="status"></div>
 <div class="ov" id="ttOv" role="dialog" aria-modal="true" aria-label="TikTok-Karte">
   <div class="tt" id="tt"></div>
   <div class="ovc">
@@ -236,7 +271,7 @@ function rate(x,i){
   else if(depth<0.2){tag="Wenig Schnee";bad=true}
   else if(tmax>4){tag="Sulzig, weich";bad=true}
   else if(sun>=0.7)tag="Kaiserwetter";
-  return{raw,s:Math.max(0,Math.min(100,Math.round(raw))),fresh:Math.round(fresh),sunH:Math.round((x.sun[i]||0)/360)/10,gust:Math.round(gust),tmax:Math.round(tmax),depth:Math.round(depth*100),tag,bad};
+  return{raw,p:{snow:sSnow,sun:sSun,base:sBase,wind:sWind,temp:sTemp,pen},s:Math.max(0,Math.min(100,Math.round(raw))),fresh:Math.round(fresh),sunH:Math.round((x.sun[i]||0)/360)/10,gust:Math.round(gust),tmax:Math.round(tmax),depth:Math.round(depth*100),tag,bad};
 }
 
 // ---------- Entfernung ----------
@@ -270,23 +305,25 @@ function chips(){
   const cur=home&&filt==="ALL"?String(range):filt;
   $("#filt").innerHTML=`<span class="lbl">${home?"Fahrzeit":"Region"}</span>`+[...opts,["FAV","★ Favoriten"]].map(([v,t])=>`<button class="chip" data-f="${v}" aria-pressed="${v===cur}">${esc(t)}</button>`).join("");
 }
+const norm=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+let q="";
 function render(){
   chips();
   $("#placeName").textContent=home?home.name:"Ort wählen";
   const L=list(),lab=dayInfo(day,true);
+  $("#rankBox").hidden=false;
   if(!L.length){
     const wider=RANGES.find(([v])=>v>range||v===0);
-    $("#out").innerHTML=filt==="FAV"?`<p class="msg">Noch keine Favoriten. Tippe in der Liste auf den Stern bei einem Skigebiet.</p>`
+    $("#out").innerHTML=filt==="FAV"?`<p class="msg">Noch keine Favoriten. Tippe auf ein Skigebiet und dann auf „Favorit“, oder direkt auf den Stern.</p>`
       :`<p class="msg">Kein Skigebiet innerhalb von ${range} h Fahrt.<br><button class="btn blue" data-f="${wider[0]}">${esc(wider[1])} anzeigen</button></p>`;
-    return;
-  }
+  }else{
   const t=L[0],from=home?" ab "+esc(home.name):"";
   const nearest=home&&filt==="ALL"?all().sort((a,b)=>a.h-b.h)[0]:null;
   let html=`<section class="hero">
     <div class="pic">${mountain(t.sunH>2)}<div class="score"><b>${t.s}</b><span>von 100</span></div></div>
     <div class="txt">
       <div class="kicker">${home?"Deine beste Wahl":"Bester Spot"} · ${esc(lab.w)}, ${lab.dm}</div>
-      <h2>${esc(t.r[0])}</h2>
+      <h2 data-det="${t.k}">${esc(t.r[0])}</h2>
       <div><span class="tag${t.bad?" bad":""}">${esc(t.tag)}</span> <span class="sub">${esc(CN[t.r[1]])}${t.h!=null?" · ca. "+fmtH(t.h)+" Fahrt"+from:""}</span></div>
       <div class="stats">
         <div class="stat"><b>${t.fresh} cm</b><span>Neuschnee</span></div>
@@ -296,22 +333,64 @@ function render(){
         <div class="stat"><b>${t.depth} cm</b><span>Schneehöhe*</span></div>
         <div class="stat"><b>${elev(t.r)} m</b><span>Messhöhe</span></div>
       </div>
-      <a class="btn ghost cam" href="${camUrl(t.r)}" target="_blank" rel="noopener">Webcam ansehen</a>
+      <button class="btn blue" data-det="${t.k}">Details, Woche und Route</button>
       <span class="sub" style="font-size:13px">*Modellwert, kann von der offiziellen Pistenhöhe abweichen.</span>
     </div></section>`;
-  if(nearest&&nearest.k!==t.k)html+=`<div class="near"><span>Am nächsten:</span><b>${esc(nearest.r[0])}</b><span class="sub">ca. ${fmtH(nearest.h)} · Score ${nearest.s} · ${esc(nearest.tag)}</span></div>`;
-  const shown=L.slice(0,show);
-  html+=`<h2 class="sec">Ranking ${esc(lab.w)}</h2><ol class="list">${shown.map((o,n)=>`<li class="item">
+  if(nearest&&nearest.k!==t.k)html+=`<div class="near" data-det="${nearest.k}" style="cursor:pointer"><span>Am nächsten:</span><b>${esc(nearest.r[0])}</b><span class="sub">ca. ${fmtH(nearest.h)} · Score ${nearest.s} · ${esc(nearest.tag)}</span></div>`;
+  $("#out").innerHTML=html;
+  }
+  rows();
+  if(detK!=null)detail();
+}
+function rows(){
+  const lab=dayInfo(day,true);
+  const L=q?all().filter(o=>norm(o.r[0]).includes(norm(q))).sort((a,b)=>b.raw-a.raw):list();
+  $("#rankH").textContent=q?"Suche":"Ranking "+lab.w;
+  const shown=q?L:L.slice(0,show);
+  $("#rows").innerHTML=shown.length?shown.map((o,n)=>`<li class="item" data-det="${o.k}">
     <div class="rank">${n+1}</div>
     <div><div class="name">${esc(o.r[0])}<small>${o.r[1]}</small></div>
-      <div class="mini">${o.h!=null?`<span><b>${fmtH(o.h)}</b></span>`:""}<span class="tag${o.bad?" bad":""}">${esc(o.tag)}</span><span>${o.fresh} cm neu</span><span>${o.sunH} h Sonne</span><span>${o.tmax} °C</span><span>${o.gust} km/h</span><a class="camlink" href="${camUrl(o.r)}" target="_blank" rel="noopener">Webcam</a></div>
+      <div class="mini">${o.h!=null?`<span><b>${fmtH(o.h)}</b></span>`:""}<span class="tag${o.bad?" bad":""}">${esc(o.tag)}</span><span>${o.fresh} cm neu</span><span>${o.sunH} h Sonne</span><span>${o.tmax} °C</span><span>${o.gust} km/h</span></div>
       <div class="meter"><i style="width:${o.s}%"></i></div></div>
     <div class="pts">${o.s}</div>
     <button class="star" data-fav="${esc(o.r[0])}" aria-pressed="${favs.has(o.r[0])}" aria-label="Favorit ${esc(o.r[0])}">${favs.has(o.r[0])?"★":"☆"}</button>
-  </li>`).join("")}</ol>`;
-  if(L.length>show)html+=`<button class="btn blue more" id="moreBtn">Alle ${L.length} Gebiete anzeigen</button>`;
-  $("#out").innerHTML=html;
+  </li>`).join(""):`<li class="msg">Kein Skigebiet gefunden.</li>`;
+  $("#moreBox").innerHTML=!q&&L.length>show?`<button class="btn blue more" id="moreBtn">Alle ${L.length} Gebiete anzeigen</button>`:"";
 }
+// ---------- Detail ----------
+let detK=null;
+const routeUrl=r=>home?`https://www.google.com/maps/dir/?api=1&origin=${home.lat},${home.lon}&destination=${encodeURIComponent(r[0]+", "+CN[r[1]])}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r[0]+" Skigebiet")}`;
+function detail(){
+  const k=detK,r=R[k],x=DATA.r[k],h=driveH(r),o=rate(x,day);
+  const week=DATA.time.slice(T0).map((_,j)=>{const i=T0+j;return{i,...rate(x,i),l:dayInfo(i)}});
+  const best=week.reduce((a,b)=>b.raw>a.raw?b:a);
+  const P=o.p,bar=(n,v,m)=>`<div class="br"><span>${n}</span><div class="meter"><i style="width:${Math.round(v/m*100)}%"></i></div><span>${Math.round(v)} / ${m}</span></div>`;
+  const fav=favs.has(r[0]);
+  $("#det").innerHTML=`<div class="dhead"><div><h2 id="detH">${esc(r[0])}</h2><div class="sub">${esc(CN[r[1]])} · ${r[5]}–${r[4]} m${h!=null?" · ca. "+fmtH(h)+" Fahrt":""}</div></div><button class="x" id="detClose" aria-label="Schliessen">×</button></div>
+    <div><b>Diese Woche</b> <span class="sub">· Bester Tag: ${esc(best.l.w)} (${best.s})</span></div>
+    <div class="week">${week.map(w=>`<button class="wd${w.i===best.i?" hi":""}" data-d="${w.i}" aria-pressed="${w.i===day}" aria-label="${esc(w.l.n)}: Score ${w.s}"><i>${w.i===best.i?"Top":""}</i>${esc(w.l.n.length>4?w.l.w:w.l.n)}<b>${w.s}</b></button>`).join("")}</div>
+    <div><b>Warum ${o.s} Punkte am ${esc(dayInfo(day,true).w)}?</b> <span class="tag${o.bad?" bad":""}">${esc(o.tag)}</span></div>
+    <div class="brk">
+      ${bar("Neuschnee",P.snow,30)}${bar("Sonne",P.sun,30)}${bar("Schneehöhe",P.base,15)}${bar("Wind",P.wind,15)}${bar("Temperatur",P.temp,10)}
+      ${P.pen>0.5?`<div class="br"><span style="color:var(--red)">Abzug</span><span class="sub">${o.depth<20?"sehr wenig Schnee":"Schneefall am Tag, schlechte Sicht"}</span><span style="color:var(--red)">−${Math.round(P.pen)}</span></div>`:""}
+    </div>
+    <div class="mini" style="font-size:14px"><span>${o.fresh} cm neu</span><span>${o.sunH} h Sonne</span><span>${o.tmax} °C oben</span><span>${o.gust} km/h Böen</span><span>${o.depth} cm Schnee*</span></div>
+    <div class="acts">
+      <a class="btn blue" href="${routeUrl(r)}" target="_blank" rel="noopener">Route planen</a>
+      <a class="btn line" href="${camUrl(r)}" target="_blank" rel="noopener">Webcam</a>
+      <button class="btn line" data-fav="${esc(r[0])}" aria-pressed="${fav}">${fav?"★ Favorit":"☆ Favorit"}</button>
+    </div>
+    <span class="sub" style="font-size:13px">*Modellwert. Ob Lifte und Pisten offen sind, steht auf der Seite des Skigebiets. Viele Gebiete starten erst Mitte Dezember.</span>`;
+  $("#detOv").classList.add("on");
+}
+function closeDet(){detK=null;$("#detOv").classList.remove("on")}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
+$("#q").oninput=e=>{q=e.target.value.trim();if(DATA)rows()};
+$("#shareBtn").onclick=async()=>{
+  const data={title:"Snow Radar",text:"Wo lohnt sich Skifahren? Das beste Skigebiet in deiner Nähe:",url:location.href.split("#")[0]};
+  try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(data.url);toast("Link kopiert")}catch(e){toast(data.url)}
+};
 let show=15;
 
 // ---------- Ort ----------
@@ -361,12 +440,15 @@ document.addEventListener("click",e=>{
   if(e.target.classList.contains("ov")&&e.target.id==="ttOv")e.target.classList.remove("on");
   if(hit){const h=hits[+hit.dataset.hit];setHome({name:h.name,lat:h.latitude,lon:h.longitude});return}
   if(!DATA)return;
+  if(e.target.id==="detOv"||e.target.closest("#detClose")){closeDet();return}
+  const dt=e.target.closest("[data-det]");
+  if(dt&&!fv&&!e.target.closest("a")){detK=+dt.dataset.det;detail();return}
   if(d){day=+d.dataset.d;render()}
   if(f){const v=f.dataset.f;if(home&&/^\d+$/.test(v)){range=+v;filt="ALL";store.set("sr-range",range)}else filt=v;store.set("sr-filt",filt);show=15;render()}
   if(fv){const n=fv.dataset.fav;favs.has(n)?favs.delete(n):favs.add(n);store.set("sr-favs",[...favs]);render()}
-  if(e.target.id==="moreBtn"){show=999;render()}
+  if(e.target.id==="moreBtn"){show=999;rows()}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#ttOv").classList.remove("on");if(store.get("sr-asked",false))placeOv.classList.remove("on")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDet();$("#ttOv").classList.remove("on");if(store.get("sr-asked",false))placeOv.classList.remove("on")}});
 
 // ---------- Start ----------
 if(!home&&!store.get("sr-asked",false))openPlace();
