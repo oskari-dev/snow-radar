@@ -11,15 +11,18 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Snow Radar">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* VOICE: sportlich, klar, wie eine gute Pistentafel am Lift
    IDEA: die Anzeigetafel an der Talstation, aber fuer alle Gebiete in deiner Reichweite
    PICTURE: Siegergebiet gross mit Bergsilhouette und Score, darunter die Rangliste
    COLOUR and TYPE: Schneeweiss, Pistenblau, Markierungsrot; Barlow Condensed + Inter
    LAYOUT: Ort, Tag, Fahrzeit oben; Sieger; Liste; Erklaerung; Start-Dialog und TikTok-Karte als Overlay */
+@font-face{font-family:"Inter";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#f6f9fc,#0c131c);--card:light-dark(#fff,#151f2b);--ink:light-dark(#0f1b2d,#e9f0f8);--mute:light-dark(#5a6b80,#93a4b8);--line:light-dark(#dce5ef,#243244);--blue:#1f5fbf;--blue2:light-dark(#e6effa,#16263b);--lnk:light-dark(#1f5fbf,#8fb8ff);--red:#d7263d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -60,6 +63,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffb703;outline-offse
 .stat span{font-size:13px;color:var(--mute)}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--blue2);color:var(--lnk);white-space:nowrap}
 .tag.bad{color:var(--red);background:light-dark(#fde8eb,#3a1820)}
+.cam{align-self:flex-start;min-height:44px;color:var(--lnk);border-color:var(--lnk);text-decoration:none}
+.camlink{color:var(--lnk);font-weight:600;text-decoration:none;padding:6px 0}
+.camlink:hover,.cam:hover{text-decoration:underline}
 .near{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:15px;display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
 .near b{font-weight:700}
 h2.sec{font-size:30px;font-weight:800;margin:26px 0 10px}
@@ -179,6 +185,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const elev=r=>Math.round(r[5]+(r[4]-r[5])*0.65);
+const camUrl=r=>"https://www.google.com/search?q="+encodeURIComponent(r[0]+" Webcam live");
 const pad=n=>String(n).padStart(2,"0");
 const localISO=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 
@@ -289,6 +296,7 @@ function render(){
         <div class="stat"><b>${t.depth} cm</b><span>Schneehöhe*</span></div>
         <div class="stat"><b>${elev(t.r)} m</b><span>Messhöhe</span></div>
       </div>
+      <a class="btn ghost cam" href="${camUrl(t.r)}" target="_blank" rel="noopener">Webcam ansehen</a>
       <span class="sub" style="font-size:13px">*Modellwert, kann von der offiziellen Pistenhöhe abweichen.</span>
     </div></section>`;
   if(nearest&&nearest.k!==t.k)html+=`<div class="near"><span>Am nächsten:</span><b>${esc(nearest.r[0])}</b><span class="sub">ca. ${fmtH(nearest.h)} · Score ${nearest.s} · ${esc(nearest.tag)}</span></div>`;
@@ -296,7 +304,7 @@ function render(){
   html+=`<h2 class="sec">Ranking ${esc(lab.w)}</h2><ol class="list">${shown.map((o,n)=>`<li class="item">
     <div class="rank">${n+1}</div>
     <div><div class="name">${esc(o.r[0])}<small>${o.r[1]}</small></div>
-      <div class="mini">${o.h!=null?`<span><b>${fmtH(o.h)}</b></span>`:""}<span class="tag${o.bad?" bad":""}">${esc(o.tag)}</span><span>${o.fresh} cm neu</span><span>${o.sunH} h Sonne</span><span>${o.tmax} °C</span><span>${o.gust} km/h</span></div>
+      <div class="mini">${o.h!=null?`<span><b>${fmtH(o.h)}</b></span>`:""}<span class="tag${o.bad?" bad":""}">${esc(o.tag)}</span><span>${o.fresh} cm neu</span><span>${o.sunH} h Sonne</span><span>${o.tmax} °C</span><span>${o.gust} km/h</span><a class="camlink" href="${camUrl(o.r)}" target="_blank" rel="noopener">Webcam</a></div>
       <div class="meter"><i style="width:${o.s}%"></i></div></div>
     <div class="pts">${o.s}</div>
     <button class="star" data-fav="${esc(o.r[0])}" aria-pressed="${favs.has(o.r[0])}" aria-label="Favorit ${esc(o.r[0])}">${favs.has(o.r[0])?"★":"☆"}</button>
