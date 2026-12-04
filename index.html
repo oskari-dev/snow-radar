@@ -6,6 +6,13 @@
 <title>Snow Radar</title>
 <meta name="description" content="Where is the best skiing this weekend? The best ski resort near you, ranked by fresh snow, sun, wind and temperature.">
 <meta name="theme-color" content="#1f5fbf">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Snow Radar – where's the best skiing this weekend?">
+<meta property="og:description" content="107 Alpine ski resorts ranked by fresh snow, sun, wind and temperature. Free, no sign-up.">
+<meta property="og:url" content="https://oskari-dev.github.io/snow-radar/">
+<meta property="og:image" content="https://oskari-dev.github.io/snow-radar/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -130,102 +137,149 @@ footer a{color:inherit}
 .sugg button small{color:var(--mute);margin-left:6px}
 .skip{background:none;border:0;color:var(--mute);font:15px Inter,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
 .err{color:var(--red);font-size:14px}
-.tt{aspect-ratio:9/16;height:min(76vh,170vw);max-width:94vw;border-radius:22px;overflow:hidden;position:relative;color:#fff;background:linear-gradient(#0b2a5c 0%,#1f5fbf 55%,#9cc6f5 100%);display:flex;flex-direction:column;padding:7% 7% 6%}
-.tt svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:22%}
-.tt .h{font:800 clamp(28px,5.4vh,48px)/1 "Barlow Condensed",sans-serif;position:relative}
-.tt .d{font-size:clamp(14px,2vh,18px);opacity:.9;margin:6px 0 4%;position:relative}
-.tt .e{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:rgba(255,255,255,.14);border-radius:14px;padding:3% 4%;margin-bottom:3%}
-.tt .n{font:800 clamp(22px,3.5vh,32px)/1 "Barlow Condensed",sans-serif}
-.tt .w{font-size:clamp(12px,1.7vh,15px);opacity:.92}
-.tt .p{font:800 clamp(30px,5vh,44px)/1 "Barlow Condensed",sans-serif;background:var(--red);border-radius:10px;padding:4px 10px}
-.tt .r{font:800 clamp(26px,4.4vh,38px)/1 "Barlow Condensed",sans-serif;opacity:.7}
-.tt .f{margin-top:auto;position:relative;color:#0b2a5c;font-weight:700;font-size:clamp(14px,2.2vh,19px);text-align:center}
 .ovc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;color:#fff;font-size:14px;align-items:center;text-align:center}
 .ovc input{font:16px Inter,sans-serif;min-height:44px;border-radius:999px;border:0;padding:0 14px;width:170px}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.pic{min-height:190px}h1{font-size:32px}header p{display:none}}
 @media(max-width:430px){.item{grid-template-columns:22px minmax(0,1fr) auto 40px;gap:8px;padding-left:8px}.rank{font-size:20px}.pts{font-size:28px}.stats{gap:6px}.stat b{font-size:21px}.lbl{display:none}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+.ttimg{height:min(68vh,150vw);max-width:92vw;aspect-ratio:9/16;border-radius:18px;background:#1f5fbf;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.lang{display:flex;gap:6px;margin-top:12px}
+.lang button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:430px){#shareBtn .tx{display:none}#shareBtn{padding:0 13px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div><h1>Snow Radar</h1><p>The best ski resort near you.</p></div>
+  <div><h1>Snow Radar</h1><p data-t="tagline"></p></div>
   <div class="hbtns">
-    <button class="btn soft" id="placeBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="placeName">Set location</span></button>
-    <button class="btn soft" id="shareBtn" aria-label="Share app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</button>
-    <button class="btn" id="ttBtn">TikTok card</button>
+    <button class="btn soft" id="placeBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="placeName"></span></button>
+    <button class="btn soft" id="shareBtn" data-ta="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="tx" data-t="share"></span></button>
+    <button class="btn" id="ttBtn" data-t="ttBtn"></button>
   </div>
 </div></header>
 
 <div class="bar"><div class="wrap">
-  <div class="row" id="days" aria-label="Choose day"></div>
+  <div class="row" id="days" data-ta="chooseDay"></div>
   <div class="row" id="filt" aria-label="Filter"></div>
 </div></div>
 
 <main class="wrap">
-  <div id="out"><p class="msg">Loading weather data …</p></div>
+  <div id="out"><p class="msg" data-t="loading"></p></div>
   <div id="rankBox" hidden>
-    <div class="rankhead"><h2 class="sec" id="rankH"></h2><input id="q" type="search" placeholder="Search resorts" aria-label="Search resorts" autocomplete="off"></div>
+    <div class="rankhead"><h2 class="sec" id="rankH"></h2><input id="q" type="search" data-tp="search" data-ta="search" autocomplete="off"></div>
     <ol class="list" id="rows"></ol>
     <div id="moreBox"></div>
   </div>
-
-  <h2 class="sec">How the score works</h2>
-  <div class="how">
-    <div><b>Fresh snow · 30</b>Snowfall over the last 3 days, the fresher the better. Full points from about 25 cm.</div>
-    <div><b>Sun · 30</b>Hours of sunshine compared to the length of the day. Good visibility is everything on the slopes.</div>
-    <div><b>Snow depth · 15</b>More snow means better pistes and more open runs. Full points from 1.5 m.</div>
-    <div><b>Wind · 15</b>The calmer the better. Lifts often close with gusts above about 60 km/h.</div>
-    <div><b>Temperature · 10</b>Ideal between −15 and +2 °C. Warmer gets slushy, colder gets brutal.</div>
-  </div>
-  <p class="sub">Snowfall on the day itself and very little snow (under 20 cm) cost points. Values are for the upper part of each resort. Drive times are rough estimates from straight-line distance and do not include traffic or mountain passes.</p>
+  <h2 class="sec" data-t="howTitle"></h2>
+  <div class="how" id="how"></div>
+  <p class="sub" data-t="howNote"></p>
 </main>
 
 <footer><div class="wrap">
-  Weather data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) · <span id="upd"></span><br>
-  This is a forecast. Always check lift and piste status with the resort.
+  <span data-t="wdata"></span> <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) · <span id="upd"></span><br>
+  <span data-t="disclaimer"></span>
+  <div class="lang" role="group" aria-label="Language / Sprache"><button data-lang="en">English</button><button data-lang="de">Deutsch</button></div>
 </div></footer>
 
 <div class="ov" id="placeOv" role="dialog" aria-modal="true" aria-labelledby="placeH">
   <div class="dlg">
-    <h2 id="placeH">Where are you starting from?</h2>
-    <p>We will show you the best ski resort within reach.</p>
-    <button class="btn blue" id="geoBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Use my location</button>
-    <div class="or">or</div>
-    <label for="city" class="sub">Enter a city or town</label>
-    <input id="city" type="search" placeholder="e.g. Zurich, Munich, Innsbruck" autocomplete="off">
+    <h2 id="placeH" data-t="placeH"></h2>
+    <p data-t="placeP"></p>
+    <button class="btn blue" id="geoBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span data-t="useLoc"></span></button>
+    <div class="or" data-t="or"></div>
+    <label for="city" class="sub" data-t="cityLbl"></label>
+    <input id="city" type="search" data-tp="cityPh" autocomplete="off">
     <div class="sugg" id="sugg"></div>
     <div class="err" id="placeErr" role="alert"></div>
-    <button class="skip" id="skipBtn">Skip and show all resorts</button>
+    <button class="skip" id="skipBtn" data-t="skip"></button>
   </div>
 </div>
 
 <div class="ov sheet" id="detOv" role="dialog" aria-modal="true" aria-labelledby="detH"><div class="dlg det" id="det"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div class="ov" id="ttOv" role="dialog" aria-modal="true" aria-label="TikTok card">
-  <div class="tt" id="tt"></div>
-  <div class="ovc">
-    <label for="handle">Your name:</label><input id="handle" placeholder="@yourname" maxlength="30">
-    <button class="btn ghost" id="ttClose">Close</button>
-  </div>
-  <div class="ovc">Take a screenshot and post it as a story or in your video.</div>
+<div class="ov" id="ttOv" role="dialog" aria-modal="true" data-ta="ttBtn">
+  <img class="ttimg" id="ttImg" alt="">
+  <div class="ovc"><label for="handle" data-t="ttName"></label><input id="handle" data-tp="ttNamePh" maxlength="30"></div>
+  <div class="ovc"><button class="btn" id="ttSave" data-t="ttSave"></button><button class="btn ghost" id="ttClose" data-t="close"></button></div>
 </div>
 
 <script>
 {
-const CN={AT:"Austria",CH:"Switzerland",FR:"France",IT:"Italy"};
-const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],WDL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const RANGES=[[1,"Up to 1 h"],[2,"Up to 2 h"],[3,"Up to 3 h"],[5,"Up to 5 h"],[0,"All"]];
+// ---------- Texte ----------
+const I={
+en:{tagline:"The best ski resort near you.",setLoc:"Set location",share:"Share",ttBtn:"TikTok card",chooseDay:"Choose day",loading:"Loading weather data …",search:"Search resorts",
+howTitle:"How the score works",
+how:[["Fresh snow · 30","Snowfall over the last 3 days, the fresher the better. Full points from about 25 cm."],["Sun · 30","Hours of sunshine compared to the length of the day. Good visibility is everything on the slopes."],["Snow depth · 15","More snow means better pistes and more open runs. Full points from 1.5 m."],["Wind · 15","The calmer the better. Lifts often close with gusts above about 60 km/h."],["Temperature · 10","Ideal between −15 and +2 °C. Warmer gets slushy, colder gets brutal."]],
+howNote:"Snowfall on the day itself and very little snow (under 20 cm) cost points. Values are for the upper part of each resort. Drive times are rough estimates from straight-line distance and do not include traffic or mountain passes.",
+wdata:"Weather data:",disclaimer:"This is a forecast. Always check lift and piste status with the resort.",
+placeH:"Where are you starting from?",placeP:"We will show you the best ski resort within reach.",useLoc:"Use my location",or:"or",cityLbl:"Enter a city or town",cityPh:"e.g. Zurich, Munich, Innsbruck",skip:"Skip and show all resorts",
+ttName:"Your name:",ttNamePh:"@yourname",ttSave:"Save or share image",close:"Close",saved:"Image saved",
+CN:{AT:"Austria",CH:"Switzerland",FR:"France",IT:"Italy"},
+WD:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],WDL:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],MON:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+dm:(d,m,M)=>M[m-1]+" "+d,upTo:h=>"Up to "+h+" h",all:"All",
+tag:{solid:"Solid ski day",storm:"Storm, lifts may close",snowing:"Snowing, poor visibility",powder:"Powder + sun",fresh:"Fresh snow",thin:"Thin snow cover",slush:"Slushy snow",blue:"Bluebird day"},
+today:"Today",tomorrow:"Tomorrow",day:"Day",drive:"Drive",region:"Region",favs:"★ Favourites",
+noFavs:"No favourites yet. Tap a resort and then “Favourite”, or tap the star directly.",none:r=>"No ski resort within a "+r+" h drive.",show:l=>"Show "+l.toLowerCase(),
+outOf:"out of 100",bestPick:"Your best pick",bestSpot:"Best spot",drv:(h,from)=>"approx. "+h+" drive"+(from?" from "+from:""),
+sFresh:"Fresh snow",sSun:"Sun",sMax:"Max. at top",sGust:"Gusts",sDepth:"Snow depth*",sAlt:"Altitude",details:"Details, week and route",model:"*Model value, may differ from the official snow report.",
+closest:"Closest:",approx:"approx.",searchT:"Search",ranking:w=>w+" ranking",cmNew:"cm new",hSun:"h sun",fav:"Favourite",noneFound:"No ski resort found.",showAll:n=>"Show all "+n+" resorts",
+thisWeek:"This week",bestDay:(w,s)=>"Best day: "+w+" ("+s+")",top:"Top",why:(s,w)=>"Why "+s+" points on "+w+"?",bTemp:"Temperature",penalty:"Penalty",penThin:"very little snow",penSnow:"snowing on the day, poor visibility",
+atTop:"°C at top",gusts:"km/h gusts",snow:"cm snow*",route:"Plan route",webcam:"Webcam",detNote:"*Model value. Check the resort’s website to see which lifts and pistes are open. Many resorts only open in mid-December.",
+skiResort:"ski resort",shareText:"Where's the best skiing this weekend? The best ski resort near you:",copied:"Link copied",
+geoNo:"Your browser does not support location. Please enter your town.",geoFind:"Finding your location …",myLoc:"My location",geoErr:"Location not allowed or not found. Just type your town instead.",
+nothing:"Nothing found. Try the name of a nearby city.",searchErr:"Search is not available right now. Please try again in a moment.",
+myFavs:"My favourites",within:(r,n)=>"within "+r+" h of "+n,alps:"The Alps",top3:"Top 3 ski resorts",new:"new",
+updated:"Updated:",loadErr:m=>"Could not load weather data ("+m+").",retry:"Try again",locale:"en-GB"},
+de:{tagline:"Das beste Skigebiet in deiner Nähe.",setLoc:"Ort wählen",share:"Teilen",ttBtn:"TikTok-Karte",chooseDay:"Tag wählen",loading:"Lade Wetterdaten …",search:"Skigebiet suchen",
+howTitle:"So funktioniert der Score",
+how:[["Neuschnee · 30","Schneefall der letzten 3 Tage, frischer zählt mehr. Ab ca. 25 cm volle Punkte."],["Sonne · 30","Sonnenstunden im Verhältnis zur Tageslänge. Gute Sicht ist auf der Piste alles."],["Schneehöhe · 15","Mehr Schnee heisst bessere Pisten und mehr offene Abfahrten. Ab 1,5 m volle Punkte."],["Wind · 15","Je ruhiger, desto besser. Ab ca. 60 km/h Böen stehen oft Lifte still."],["Temperatur · 10","Ideal zwischen −15 und +2 °C. Darüber wird es sulzig, darunter bitterkalt."]],
+howNote:"Schneefall am Tag selbst und sehr wenig Schnee (unter 20 cm) geben Abzug. Die Werte gelten für den oberen Teil des Skigebiets. Die Fahrzeit ist grob aus der Luftlinie geschätzt, Stau und Pässe sind nicht eingerechnet.",
+wdata:"Wetterdaten:",disclaimer:"Das ist eine Vorhersage. Pisten- und Liftstatus immer beim Skigebiet prüfen.",
+placeH:"Wo startest du?",placeP:"Dann zeigen wir dir das beste Skigebiet in deiner Reichweite.",useLoc:"Meinen Standort verwenden",or:"oder",cityLbl:"Stadt oder Ort eingeben",cityPh:"z.B. Zürich, München, Innsbruck",skip:"Überspringen, alle Gebiete zeigen",
+ttName:"Dein Name:",ttNamePh:"@deinname",ttSave:"Bild speichern oder teilen",close:"Schliessen",saved:"Bild gespeichert",
+CN:{AT:"Österreich",CH:"Schweiz",FR:"Frankreich",IT:"Italien"},
+WD:["So","Mo","Di","Mi","Do","Fr","Sa"],WDL:["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"],MON:["Jan.","Feb.","März","Apr.","Mai","Juni","Juli","Aug.","Sep.","Okt.","Nov.","Dez."],
+dm:(d,m)=>d+"."+m+".",upTo:h=>"Bis "+h+" h",all:"Alle",
+tag:{solid:"Solider Skitag",storm:"Sturm, Lifte evtl. zu",snowing:"Schneefall, wenig Sicht",powder:"Powder + Sonne",fresh:"Neuschnee",thin:"Wenig Schnee",slush:"Sulzig, weich",blue:"Kaiserwetter"},
+today:"Heute",tomorrow:"Morgen",day:"Tag",drive:"Fahrzeit",region:"Region",favs:"★ Favoriten",
+noFavs:"Noch keine Favoriten. Tippe auf ein Skigebiet und dann auf „Favorit“, oder direkt auf den Stern.",none:r=>"Kein Skigebiet innerhalb von "+r+" h Fahrt.",show:l=>l+" anzeigen",
+outOf:"von 100",bestPick:"Deine beste Wahl",bestSpot:"Bester Spot",drv:(h,from)=>"ca. "+h+" Fahrt"+(from?" ab "+from:""),
+sFresh:"Neuschnee",sSun:"Sonne",sMax:"Max. oben",sGust:"Böen",sDepth:"Schneehöhe*",sAlt:"Messhöhe",details:"Details, Woche und Route",model:"*Modellwert, kann von der offiziellen Pistenhöhe abweichen.",
+closest:"Am nächsten:",approx:"ca.",searchT:"Suche",ranking:w=>"Ranking "+w,cmNew:"cm neu",hSun:"h Sonne",fav:"Favorit",noneFound:"Kein Skigebiet gefunden.",showAll:n=>"Alle "+n+" Gebiete anzeigen",
+thisWeek:"Diese Woche",bestDay:(w,s)=>"Bester Tag: "+w+" ("+s+")",top:"Top",why:(s,w)=>"Warum "+s+" Punkte am "+w+"?",bTemp:"Temperatur",penalty:"Abzug",penThin:"sehr wenig Schnee",penSnow:"Schneefall am Tag, schlechte Sicht",
+atTop:"°C oben",gusts:"km/h Böen",snow:"cm Schnee*",route:"Route planen",webcam:"Webcam",detNote:"*Modellwert. Ob Lifte und Pisten offen sind, steht auf der Seite des Skigebiets. Viele Gebiete starten erst Mitte Dezember.",
+skiResort:"Skigebiet",shareText:"Wo lohnt sich Skifahren dieses Wochenende? Das beste Skigebiet in deiner Nähe:",copied:"Link kopiert",
+geoNo:"Standort wird von deinem Browser nicht unterstützt. Gib deinen Ort ein.",geoFind:"Suche Standort …",myLoc:"Mein Standort",geoErr:"Standort nicht erlaubt oder nicht gefunden. Gib deinen Ort einfach ein.",
+nothing:"Nichts gefunden. Versuch es mit dem Namen einer Stadt in der Nähe.",searchErr:"Suche gerade nicht möglich. Versuch es gleich nochmal.",
+myFavs:"Meine Favoriten",within:(r,n)=>"bis "+r+" h ab "+n,alps:"Alpen",top3:"Top 3 Skigebiete",new:"neu",
+updated:"Stand:",loadErr:m=>"Wetterdaten konnten nicht geladen werden ("+m+").",retry:"Nochmal versuchen",locale:"de-DE"}
+};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let lang=store.get("sr-lang",null)||((navigator.languages||[navigator.language||"en"]).some(l=>/^de\b/i.test(l))?"de":"en");
+let T=I[lang];
+function applyLang(){
+  T=I[lang];document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[e.dataset.t]);
+  document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=T[e.dataset.tp]);
+  document.querySelectorAll("[data-ta]").forEach(e=>e.setAttribute("aria-label",T[e.dataset.ta]));
+  $("#how").innerHTML=T.how.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join("");
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+}
+applyLang();
+
 const elev=r=>Math.round(r[5]+(r[4]-r[5])*0.65);
 const camUrl=r=>"https://www.google.com/search?q="+encodeURIComponent(r[0]+" Webcam live");
 const pad=n=>String(n).padStart(2,"0");
 const localISO=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const RANGES=[1,2,3,5,0];
+const rangeLbl=v=>v?T.upTo(v):T.all;
 
 let R=[],DATA=null,T0=3,day=null;
 let home=store.get("sr-home",null),range=store.get("sr-range",home?3:0),filt=store.get("sr-filt","ALL"),favs=new Set(store.get("sr-favs",[]));
+const CC=["AT","CH","FR","IT"];
 
 // ---------- Daten ----------
 function liveUrl(){
@@ -242,12 +296,19 @@ async function load(){
   }catch(e){}
   const c=store.get("sr-live",null);
   if(c&&c.n===R.length&&Date.now()-Date.parse(c.updated)<3600e3){DATA=c;return}
-  const res=await fetch(liveUrl());
-  if(!res.ok)throw new Error("HTTP "+res.status);
-  let d=await res.json();if(!Array.isArray(d))d=[d];
-  DATA={updated:new Date().toISOString(),n:R.length,time:d[0].daily.time,r:d.map(x=>{const D=x.daily,h=x.hourly.snow_depth;
-    return{sf:D.snowfall_sum,tx:D.temperature_2m_max,tn:D.temperature_2m_min,g:D.wind_gusts_10m_max,sun:D.sunshine_duration,day:D.daylight_duration,dep:D.time.map((_,i)=>h[i*24+12])}})};
-  store.set("sr-live",DATA);
+  try{
+    const res=await fetch(liveUrl());
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    let d=await res.json();if(!Array.isArray(d))d=[d];
+    DATA={updated:new Date().toISOString(),n:R.length,time:d[0].daily.time,r:d.map(x=>{const D=x.daily,h=x.hourly.snow_depth;
+      return{sf:D.snowfall_sum,tx:D.temperature_2m_max,tn:D.temperature_2m_min,g:D.wind_gusts_10m_max,sun:D.sunshine_duration,day:D.daylight_duration,dep:D.time.map((_,i)=>h[i*24+12])}})};
+    store.set("sr-live",DATA);
+  }catch(err){
+    // offline: letzte bekannte Daten verwenden
+    const old=store.get("sr-live",null)||store.get("sr-last",null);
+    if(old&&old.n===R.length){DATA=old;return}
+    throw err;
+  }
 }
 
 // ---------- Bewertung ----------
@@ -263,80 +324,91 @@ function rate(x,i){
   const sBase=Math.min(depth/1.5,1)*15;
   const pen=(depth<0.2?10:0)+Math.min(sf[i],20)*0.9;
   const raw=sSnow+sSun+sWind+sTemp+sBase-pen;
-  let tag="Solid ski day",bad=false;
-  if(gust>=60){tag="Storm, lifts may close";bad=true}
-  else if(sf[i]>=10){tag="Snowing, poor visibility";bad=true}
-  else if(fresh>=15&&sun>=0.5)tag="Powder + sun";
-  else if(fresh>=15)tag="Fresh snow";
-  else if(depth<0.2){tag="Thin snow cover";bad=true}
-  else if(tmax>4){tag="Slushy snow";bad=true}
-  else if(sun>=0.7)tag="Bluebird day";
-  return{raw,p:{snow:sSnow,sun:sSun,base:sBase,wind:sWind,temp:sTemp,pen},s:Math.max(0,Math.min(100,Math.round(raw))),fresh:Math.round(fresh),sunH:Math.round((x.sun[i]||0)/360)/10,gust:Math.round(gust),tmax:Math.round(tmax),depth:Math.round(depth*100),tag,bad};
+  let tag="solid",bad=false;
+  if(gust>=60){tag="storm";bad=true}
+  else if(sf[i]>=10){tag="snowing";bad=true}
+  else if(fresh>=15&&sun>=0.5)tag="powder";
+  else if(fresh>=15)tag="fresh";
+  else if(depth<0.2){tag="thin";bad=true}
+  else if(tmax>4){tag="slush";bad=true}
+  else if(sun>=0.7)tag="blue";
+  return{raw,p:{snow:sSnow,sun:sSun,base:sBase,wind:sWind,temp:sTemp,pen},s:Math.max(0,Math.min(100,Math.round(raw))),fresh:Math.round(fresh),sfDay:sf[i],sunH:Math.round((x.sun[i]||0)/360)/10,gust:Math.round(gust),tmax:Math.round(tmax),depth:Math.round(depth*100),tag,bad};
 }
+const tagTx=o=>T.tag[o.tag];
+const nf=v=>lang==="de"?String(v).replace(".",","):String(v);
 
 // ---------- Entfernung ----------
 function hav(a,b,c,d){const t=Math.PI/180,x=Math.sin((c-a)*t/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin((d-b)*t/2)**2;return 12742*Math.asin(Math.sqrt(x))}
 const driveH=r=>home?hav(home.lat,home.lon,r[2],r[3])*1.35/70+0.2:null;
 const fmtH=h=>{const m=Math.round(h*60/5)*5;return Math.floor(m/60)+":"+pad(m%60)+" h"};
+const homeName=()=>home?(home.geo?T.myLoc:home.name):"";
 
 // ---------- Ansicht ----------
 function dayInfo(i,long){
   const[y,m,d]=DATA.time[i].split("-").map(Number),dt=new Date(y,m-1,d),off=i-T0;
-  const w=long?WDL[dt.getDay()]:WD[dt.getDay()];
-  return{n:off===0?"Today":off===1?"Tomorrow":w,w,dm:MON[m-1]+" "+d,dow:dt.getDay()};
+  const w=long?T.WDL[dt.getDay()]:T.WD[dt.getDay()];
+  return{n:off===0?T.today:off===1?T.tomorrow:w,w,short:T.WD[dt.getDay()],dm:T.dm(d,m,T.MON),dow:dt.getDay()};
 }
 function all(){return R.map((r,k)=>({r,k,h:driveH(r),...rate(DATA.r[k],day)}))}
 function list(){
   return all().filter(o=>filt==="FAV"?favs.has(o.r[0]):filt!=="ALL"?o.r[1]===filt:(!home||!range||o.h<=range)).sort((a,b)=>b.raw-a.raw);
 }
-function mountain(sun){
+const P1="M-10 300 L140 120 L210 190 L330 60 L450 170 L520 110 L620 220 L620 300Z",
+      P2="M330 60 L285 112 L305 108 L322 124 L340 104 L362 118 L378 102Z M140 120 L112 154 L130 150 L146 160 L160 140Z M520 110 L496 138 L512 136 L526 146 L540 128Z",
+      P3="M-10 300 L90 210 L180 250 L300 170 L420 240 L520 200 L620 260 L620 300Z";
+const SKY={sun:["#7fb3f0","#d8e9fb"],cloud:["#9fb4cb","#e1e8f0"],snow:["#8796ab","#d3dbe5"]};
+const flakes=Array.from({length:46},(_,n)=>[(n*137.5)%600,(n*71.3)%250+8,1.5+(n%3)]);
+function sky(o){return o.sfDay>=3?"snow":o.sunH>=4?"sun":"cloud"}
+function mountain(kind){
+  const cloud=(x,y,s)=>`<g fill="#fff" opacity=".85" transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="46" ry="20"/><ellipse cx="-28" cy="8" rx="30" ry="15"/><ellipse cx="32" cy="8" rx="34" ry="16"/></g>`;
   return `<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9dcf2"/></linearGradient>
   <linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#3a5f8f"/><stop offset="1" stop-color="#22406a"/></linearGradient></defs>
-  ${sun?'<circle cx="110" cy="70" r="30" fill="#fff6c9" opacity=".95"/>':''}
-  <path d="M-10 300 L140 120 L210 190 L330 60 L450 170 L520 110 L620 220 L620 300Z" fill="url(#g2)"/>
-  <path d="M330 60 L285 112 L305 108 L322 124 L340 104 L362 118 L378 102Z M140 120 L112 154 L130 150 L146 160 L160 140Z M520 110 L496 138 L512 136 L526 146 L540 128Z" fill="#fff"/>
-  <path d="M-10 300 L90 210 L180 250 L300 170 L420 240 L520 200 L620 260 L620 300Z" fill="url(#g1)"/>
-  <path d="M300 170 C290 210 330 230 310 300" stroke="#d7263d" stroke-width="4" fill="none" stroke-dasharray="10 8" opacity=".8"/></svg>`;
+  ${kind==="sun"?'<circle cx="110" cy="70" r="30" fill="#fff6c9" opacity=".95"/>':""}
+  ${kind!=="sun"?cloud(140,60,1.1)+cloud(430,45,.9)+cloud(560,95,.7):""}
+  <path d="${P1}" fill="url(#g2)"/><path d="${P2}" fill="#fff"/><path d="${P3}" fill="url(#g1)"/>
+  <path d="M300 170 C290 210 330 230 310 300" stroke="#d7263d" stroke-width="4" fill="none" stroke-dasharray="10 8" opacity=".8"/>
+  ${kind==="snow"?`<g fill="#fff" opacity=".9">${flakes.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>`:""}</svg>`;
 }
 function chips(){
-  $("#days").innerHTML=`<span class="lbl">Day</span>`+DATA.time.slice(T0).map((_,j)=>{const i=T0+j,l=dayInfo(i);return `<button class="chip" data-d="${i}" aria-pressed="${i===day}">${l.n}<small>${l.dm}</small></button>`}).join("");
-  const opts=home?RANGES.map(([v,t])=>[String(v),t]):[["ALL","All"],...Object.entries(CN)];
+  $("#days").innerHTML=`<span class="lbl">${T.day}</span>`+DATA.time.slice(T0).map((_,j)=>{const i=T0+j,l=dayInfo(i);return `<button class="chip" data-d="${i}" aria-pressed="${i===day}">${esc(l.n)}<small>${esc(l.dm)}</small></button>`}).join("");
+  const opts=home?RANGES.map(v=>[String(v),rangeLbl(v)]):[["ALL",T.all],...CC.map(c=>[c,T.CN[c]])];
   const cur=home&&filt==="ALL"?String(range):filt;
-  $("#filt").innerHTML=`<span class="lbl">${home?"Drive":"Region"}</span>`+[...opts,["FAV","★ Favourites"]].map(([v,t])=>`<button class="chip" data-f="${v}" aria-pressed="${v===cur}">${esc(t)}</button>`).join("");
+  $("#filt").innerHTML=`<span class="lbl">${home?T.drive:T.region}</span>`+[...opts,["FAV",T.favs]].map(([v,t])=>`<button class="chip" data-f="${v}" aria-pressed="${v===cur}">${esc(t)}</button>`).join("");
 }
 const norm=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-let q="";
+let q="",show=15;
 function render(){
   chips();
-  $("#placeName").textContent=home?home.name:"Set location";
+  $("#placeName").textContent=home?homeName():T.setLoc;
   const L=list(),lab=dayInfo(day,true);
   $("#rankBox").hidden=false;
   if(!L.length){
-    const wider=RANGES.find(([v])=>v>range||v===0);
-    $("#out").innerHTML=filt==="FAV"?`<p class="msg">No favourites yet. Tap a resort and then “Favourite”, or tap the star directly.</p>`
-      :`<p class="msg">No ski resort within a ${range} h drive.<br><button class="btn blue" data-f="${wider[0]}">Show ${esc(wider[1].toLowerCase())}</button></p>`;
+    const wider=RANGES.find(v=>v>range||v===0);
+    $("#out").innerHTML=filt==="FAV"?`<p class="msg">${esc(T.noFavs)}</p>`
+      :`<p class="msg">${esc(T.none(range))}<br><button class="btn blue" data-f="${wider}">${esc(T.show(rangeLbl(wider)))}</button></p>`;
   }else{
-  const t=L[0],from=home?" from "+esc(home.name):"";
+  const t=L[0];
   const nearest=home&&filt==="ALL"?all().sort((a,b)=>a.h-b.h)[0]:null;
+  const k=sky(t);
   let html=`<section class="hero">
-    <div class="pic">${mountain(t.sunH>2)}<div class="score"><b>${t.s}</b><span>out of 100</span></div></div>
+    <div class="pic" style="background:linear-gradient(${SKY[k][0]},${SKY[k][1]})">${mountain(k)}<div class="score"><b>${t.s}</b><span>${esc(T.outOf)}</span></div></div>
     <div class="txt">
-      <div class="kicker">${home?"Your best pick":"Best spot"} · ${esc(lab.w)}, ${lab.dm}</div>
+      <div class="kicker">${esc(home?T.bestPick:T.bestSpot)} · ${esc(lab.w)}, ${esc(lab.dm)}</div>
       <h2 data-det="${t.k}">${esc(t.r[0])}</h2>
-      <div><span class="tag${t.bad?" bad":""}">${esc(t.tag)}</span> <span class="sub">${esc(CN[t.r[1]])}${t.h!=null?" · approx. "+fmtH(t.h)+" drive"+from:""}</span></div>
+      <div><span class="tag${t.bad?" bad":""}">${esc(tagTx(t))}</span> <span class="sub">${esc(T.CN[t.r[1]])}${t.h!=null?" · "+esc(T.drv(fmtH(t.h),homeName())):""}</span></div>
       <div class="stats">
-        <div class="stat"><b>${t.fresh} cm</b><span>Fresh snow</span></div>
-        <div class="stat"><b>${t.sunH} h</b><span>Sun</span></div>
-        <div class="stat"><b>${t.tmax} °C</b><span>Max. at top</span></div>
-        <div class="stat"><b>${t.gust} km/h</b><span>Gusts</span></div>
-        <div class="stat"><b>${t.depth} cm</b><span>Snow depth*</span></div>
-        <div class="stat"><b>${elev(t.r)} m</b><span>Altitude</span></div>
+        <div class="stat"><b>${t.fresh} cm</b><span>${T.sFresh}</span></div>
+        <div class="stat"><b>${nf(t.sunH)} h</b><span>${T.sSun}</span></div>
+        <div class="stat"><b>${t.tmax} °C</b><span>${T.sMax}</span></div>
+        <div class="stat"><b>${t.gust} km/h</b><span>${T.sGust}</span></div>
+        <div class="stat"><b>${t.depth} cm</b><span>${T.sDepth}</span></div>
+        <div class="stat"><b>${elev(t.r)} m</b><span>${T.sAlt}</span></div>
       </div>
-      <button class="btn blue" data-det="${t.k}">Details, week and route</button>
-      <span class="sub" style="font-size:13px">*Model value, may differ from the official snow report.</span>
+      <button class="btn blue" data-det="${t.k}">${esc(T.details)}</button>
+      <span class="sub" style="font-size:13px">${esc(T.model)}</span>
     </div></section>`;
-  if(nearest&&nearest.k!==t.k)html+=`<div class="near" data-det="${nearest.k}" style="cursor:pointer"><span>Closest:</span><b>${esc(nearest.r[0])}</b><span class="sub">approx. ${fmtH(nearest.h)} · Score ${nearest.s} · ${esc(nearest.tag)}</span></div>`;
+  if(nearest&&nearest.k!==t.k)html+=`<div class="near" data-det="${nearest.k}" style="cursor:pointer"><span>${esc(T.closest)}</span><b>${esc(nearest.r[0])}</b><span class="sub">${T.approx} ${fmtH(nearest.h)} · Score ${nearest.s} · ${esc(tagTx(nearest))}</span></div>`;
   $("#out").innerHTML=html;
   }
   rows();
@@ -345,53 +417,54 @@ function render(){
 function rows(){
   const lab=dayInfo(day,true);
   const L=q?all().filter(o=>norm(o.r[0]).includes(norm(q))).sort((a,b)=>b.raw-a.raw):list();
-  $("#rankH").textContent=q?"Search":lab.w+" ranking";
+  $("#rankH").textContent=q?T.searchT:T.ranking(lab.w);
   const shown=q?L:L.slice(0,show);
   $("#rows").innerHTML=shown.length?shown.map((o,n)=>`<li class="item" data-det="${o.k}">
     <div class="rank">${n+1}</div>
     <div><div class="name">${esc(o.r[0])}<small>${o.r[1]}</small></div>
-      <div class="mini">${o.h!=null?`<span><b>${fmtH(o.h)}</b></span>`:""}<span class="tag${o.bad?" bad":""}">${esc(o.tag)}</span><span>${o.fresh} cm new</span><span>${o.sunH} h sun</span><span>${o.tmax} °C</span><span>${o.gust} km/h</span></div>
+      <div class="mini">${o.h!=null?`<span><b>${fmtH(o.h)}</b></span>`:""}<span class="tag${o.bad?" bad":""}">${esc(tagTx(o))}</span><span>${o.fresh} ${T.cmNew}</span><span>${nf(o.sunH)} ${T.hSun}</span><span>${o.tmax} °C</span><span>${o.gust} km/h</span></div>
       <div class="meter"><i style="width:${o.s}%"></i></div></div>
     <div class="pts">${o.s}</div>
-    <button class="star" data-fav="${esc(o.r[0])}" aria-pressed="${favs.has(o.r[0])}" aria-label="Favourite ${esc(o.r[0])}">${favs.has(o.r[0])?"★":"☆"}</button>
-  </li>`).join(""):`<li class="msg">No ski resort found.</li>`;
-  $("#moreBox").innerHTML=!q&&L.length>show?`<button class="btn blue more" id="moreBtn">Show all ${L.length} resorts</button>`:"";
+    <button class="star" data-fav="${esc(o.r[0])}" aria-pressed="${favs.has(o.r[0])}" aria-label="${esc(T.fav+" "+o.r[0])}">${favs.has(o.r[0])?"★":"☆"}</button>
+  </li>`).join(""):`<li class="msg">${esc(T.noneFound)}</li>`;
+  $("#moreBox").innerHTML=!q&&L.length>show?`<button class="btn blue more" id="moreBtn">${esc(T.showAll(L.length))}</button>`:"";
 }
 // ---------- Detail ----------
 let detK=null;
-const routeUrl=r=>home?`https://www.google.com/maps/dir/?api=1&origin=${home.lat},${home.lon}&destination=${encodeURIComponent(r[0]+", "+CN[r[1]])}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r[0]+" ski resort")}`;
+const routeUrl=r=>home?`https://www.google.com/maps/dir/?api=1&origin=${home.lat},${home.lon}&destination=${encodeURIComponent(r[0]+", "+I.en.CN[r[1]])}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r[0]+" "+T.skiResort)}`;
 function detail(){
   const k=detK,r=R[k],x=DATA.r[k],h=driveH(r),o=rate(x,day);
-  const week=DATA.time.slice(T0).map((_,j)=>{const i=T0+j;return{i,...rate(x,i),l:dayInfo(i)}});
+  const week=DATA.time.slice(T0).map((_,j)=>{const i=T0+j;return{i,...rate(x,i),l:dayInfo(i,true)}});
   const best=week.reduce((a,b)=>b.raw>a.raw?b:a);
-  const P=o.p,bar=(n,v,m)=>`<div class="br"><span>${n}</span><div class="meter"><i style="width:${Math.round(v/m*100)}%"></i></div><span>${Math.round(v)} / ${m}</span></div>`;
+  const P=o.p,bar=(n,v,m)=>`<div class="br"><span>${esc(n)}</span><div class="meter"><i style="width:${Math.round(v/m*100)}%"></i></div><span>${Math.round(v)} / ${m}</span></div>`;
   const fav=favs.has(r[0]);
-  $("#det").innerHTML=`<div class="dhead"><div><h2 id="detH">${esc(r[0])}</h2><div class="sub">${esc(CN[r[1]])} · ${r[5]}–${r[4]} m${h!=null?" · approx. "+fmtH(h)+" drive":""}</div></div><button class="x" id="detClose" aria-label="Close">×</button></div>
-    <div><b>This week</b> <span class="sub">· Best day: ${esc(best.l.w)} (${best.s})</span></div>
-    <div class="week">${week.map(w=>`<button class="wd${w.i===best.i?" hi":""}" data-d="${w.i}" aria-pressed="${w.i===day}" aria-label="${esc(w.l.n)}: Score ${w.s}"><i>${w.i===best.i?"Top":""}</i>${esc(w.l.n.length>4?w.l.w:w.l.n)}<b>${w.s}</b></button>`).join("")}</div>
-    <div><b>Why ${o.s} points on ${esc(dayInfo(day,true).w)}?</b> <span class="tag${o.bad?" bad":""}">${esc(o.tag)}</span></div>
+  $("#det").innerHTML=`<div class="dhead"><div><h2 id="detH">${esc(r[0])}</h2><div class="sub">${esc(T.CN[r[1]])} · ${r[5]}–${r[4]} m${h!=null?" · "+esc(T.drv(fmtH(h))):""}</div></div><button class="x" id="detClose" aria-label="${esc(T.close)}">×</button></div>
+    <div><b>${esc(T.thisWeek)}</b> <span class="sub">· ${esc(T.bestDay(best.l.w,best.s))}</span></div>
+    <div class="week">${week.map(w=>`<button class="wd${w.i===best.i?" hi":""}" data-d="${w.i}" aria-pressed="${w.i===day}" aria-label="${esc(w.l.w)}: Score ${w.s}"><i>${w.i===best.i?T.top:""}</i>${esc(w.l.short)}<b>${w.s}</b></button>`).join("")}</div>
+    <div><b>${esc(T.why(o.s,dayInfo(day,true).w))}</b> <span class="tag${o.bad?" bad":""}">${esc(tagTx(o))}</span></div>
     <div class="brk">
-      ${bar("Fresh snow",P.snow,30)}${bar("Sun",P.sun,30)}${bar("Snow depth",P.base,15)}${bar("Wind",P.wind,15)}${bar("Temperature",P.temp,10)}
-      ${P.pen>0.5?`<div class="br"><span style="color:var(--red)">Penalty</span><span class="sub">${o.depth<20?"very little snow":"snowing on the day, poor visibility"}</span><span style="color:var(--red)">−${Math.round(P.pen)}</span></div>`:""}
+      ${bar(T.sFresh,P.snow,30)}${bar(T.sSun,P.sun,30)}${bar(T.sDepth.replace("*",""),P.base,15)}${bar("Wind",P.wind,15)}${bar(T.bTemp,P.temp,10)}
+      ${P.pen>0.5?`<div class="br"><span style="color:var(--red)">${esc(T.penalty)}</span><span class="sub">${esc(o.depth<20?T.penThin:T.penSnow)}</span><span style="color:var(--red)">−${Math.round(P.pen)}</span></div>`:""}
     </div>
-    <div class="mini" style="font-size:14px"><span>${o.fresh} cm new</span><span>${o.sunH} h sun</span><span>${o.tmax} °C at top</span><span>${o.gust} km/h gusts</span><span>${o.depth} cm snow*</span></div>
+    <div class="mini" style="font-size:14px"><span>${o.fresh} ${T.cmNew}</span><span>${nf(o.sunH)} ${T.hSun}</span><span>${o.tmax} ${T.atTop}</span><span>${o.gust} ${T.gusts}</span><span>${o.depth} ${T.snow}</span></div>
     <div class="acts">
-      <a class="btn blue" href="${routeUrl(r)}" target="_blank" rel="noopener">Plan route</a>
-      <a class="btn line" href="${camUrl(r)}" target="_blank" rel="noopener">Webcam</a>
-      <button class="btn line" data-fav="${esc(r[0])}" aria-pressed="${fav}">${fav?"★ Favourite":"☆ Favourite"}</button>
+      <a class="btn blue" href="${routeUrl(r)}" target="_blank" rel="noopener">${esc(T.route)}</a>
+      <a class="btn line" href="${camUrl(r)}" target="_blank" rel="noopener">${esc(T.webcam)}</a>
+      <button class="btn line" data-fav="${esc(r[0])}" aria-pressed="${fav}">${fav?"★":"☆"} ${esc(T.fav)}</button>
     </div>
-    <span class="sub" style="font-size:13px">*Model value. Check the resort’s website to see which lifts and pistes are open. Many resorts only open in mid-December.</span>`;
+    <span class="sub" style="font-size:13px">${esc(T.detNote)}</span>`;
   $("#detOv").classList.add("on");
 }
 function closeDet(){detK=null;$("#detOv").classList.remove("on")}
-function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
+let tt=null;
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2200)}
 $("#q").oninput=e=>{q=e.target.value.trim();if(DATA)rows()};
+const appUrl=()=>location.origin+location.pathname;
 $("#shareBtn").onclick=async()=>{
-  const data={title:"Snow Radar",text:"Where is the best skiing this weekend? The best ski resort near you:",url:location.href.split("#")[0]};
+  const data={title:"Snow Radar",text:T.shareText,url:appUrl()};
   try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e.name==="AbortError")return}
-  try{await navigator.clipboard.writeText(data.url);toast("Link copied")}catch(e){toast(data.url)}
+  try{await navigator.clipboard.writeText(data.url);toast(T.copied)}catch(e){toast(data.url)}
 };
-let show=15;
 
 // ---------- Ort ----------
 const placeOv=$("#placeOv");
@@ -400,44 +473,78 @@ function setHome(h){home=h;store.set("sr-home",h);store.set("sr-asked",true);if(
 $("#placeBtn").onclick=openPlace;
 $("#skipBtn").onclick=()=>{store.set("sr-asked",true);placeOv.classList.remove("on")};
 $("#geoBtn").onclick=()=>{
-  if(!navigator.geolocation){$("#placeErr").textContent="Your browser does not support location. Please enter your town.";return}
-  $("#placeErr").textContent="Finding your location …";
-  navigator.geolocation.getCurrentPosition(p=>setHome({name:"My location",lat:p.coords.latitude,lon:p.coords.longitude}),
-    ()=>{$("#placeErr").textContent="Location not allowed or not found. Just type your town instead."},{timeout:10000,maximumAge:3600e3});
+  if(!navigator.geolocation){$("#placeErr").textContent=T.geoNo;return}
+  $("#placeErr").textContent=T.geoFind;
+  navigator.geolocation.getCurrentPosition(p=>setHome({name:"",geo:true,lat:p.coords.latitude,lon:p.coords.longitude}),
+    ()=>{$("#placeErr").textContent=T.geoErr},{timeout:10000,maximumAge:3600e3});
 };
 let gt=null,hits=[];
 $("#city").oninput=e=>{
-  clearTimeout(gt);const q=e.target.value.trim();
-  if(q.length<2){$("#sugg").innerHTML="";return}
+  clearTimeout(gt);const v=e.target.value.trim();
+  if(v.length<2){$("#sugg").innerHTML="";return}
   gt=setTimeout(async()=>{
     try{
-      const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?"+new URLSearchParams({name:q,count:6,language:"en",format:"json"}));
-      const j=await r.json();hits=(j.results||[]);
-      $("#sugg").innerHTML=hits.length?hits.map((h,n)=>`<button data-hit="${n}">${esc(h.name)}<small>${esc([h.admin1,h.country].filter(Boolean).join(", "))}</small></button>`).join(""):`<span class="sub">Nothing found. Try the name of a nearby city.</span>`;
-    }catch(err){$("#placeErr").textContent="Search is not available right now. Please try again in a moment."}
+      const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?"+new URLSearchParams({name:v,count:6,language:lang,format:"json"}));
+      const j=await r.json();hits=(j.results||[]);$("#placeErr").textContent="";
+      $("#sugg").innerHTML=hits.length?hits.map((h,n)=>`<button data-hit="${n}">${esc(h.name)}<small>${esc([h.admin1,h.country].filter(Boolean).join(", "))}</small></button>`).join(""):`<span class="sub">${esc(T.nothing)}</span>`;
+    }catch(err){$("#placeErr").textContent=T.searchErr}
   },300);
 };
 $("#city").onkeydown=e=>{if(e.key==="Enter"&&hits[0]){const h=hits[0];setHome({name:h.name,lat:h.latitude,lon:h.longitude})}};
 
-// ---------- TikTok ----------
-function card(){
-  const L=list().slice(0,3),lab=dayInfo(day,true),h=$("#handle").value.trim();
-  const where=filt==="FAV"?"My favourites":filt!=="ALL"?CN[filt]:home&&range?"within "+range+" h of "+home.name:"The Alps";
-  $("#tt").innerHTML=`<div class="h">Top 3 ski resorts<br>${esc(lab.w)}</div>
-    <div class="d">${lab.dm} · ${esc(where)}</div>
-    ${L.map((o,n)=>`<div class="e"><div class="r">${n+1}</div><div><div class="n">${esc(o.r[0])}</div><div class="w">${esc(o.tag)} · ${o.fresh} cm new · ${o.sunH} h sun</div></div><div class="p">${o.s}</div></div>`).join("")}
-    ${mountain(false).replace('preserveAspectRatio="xMidYMax slice"','preserveAspectRatio="none"')}
-    <div class="f">${h?esc(h)+" · ":""}Snow Radar</div>`;
+// ---------- TikTok-Bild ----------
+let cardBlob=null;
+function fitFont(x,txt,w,max,min,weight,fam){let s=max;do{x.font=`${weight} ${s}px ${fam}`;if(x.measureText(txt).width<=w)return s;s-=2}while(s>min);x.font=`${weight} ${min}px ${fam}`;return min}
+function rr(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+async function drawCard(){
+  const BC='"Barlow Condensed", Impact, sans-serif',IN='Inter, system-ui, sans-serif';
+  try{await Promise.all(['800 80px "Barlow Condensed"','600 30px Inter','700 30px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b2a5c");g.addColorStop(.55,"#1f5fbf");g.addColorStop(1,"#9cc6f5");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.translate(0,H-430);x.scale(W/600,430/300);
+  x.fillStyle="#2c5288";x.fill(new Path2D(P1));x.fillStyle="#fff";x.fill(new Path2D(P2));x.fillStyle="#eef4fb";x.fill(new Path2D(P3));x.restore();
+  const L=list().slice(0,3),lab=dayInfo(day,true),hd=$("#handle").value.trim();
+  const where=filt==="FAV"?T.myFavs:filt!=="ALL"?T.CN[filt]:home&&range?T.within(range,homeName()):T.alps;
+  x.fillStyle="#fff";
+  fitFont(x,T.top3,940,124,70,800,BC);x.fillText(T.top3,70,220);
+  fitFont(x,lab.w,940,124,70,800,BC);x.fillText(lab.w,70,345);
+  x.globalAlpha=.9;fitFont(x,lab.dm+" · "+where,940,42,26,600,IN);x.fillText(lab.dm+" · "+where,70,425);x.globalAlpha=1;
+  L.forEach((o,n)=>{
+    const y=500+n*280;
+    x.fillStyle="rgba(255,255,255,.15)";rr(x,60,y,960,250,36);x.fill();
+    x.fillStyle="rgba(255,255,255,.7)";x.font=`800 110px ${BC}`;x.fillText(String(n+1),100,y+165);
+    x.fillStyle="#fff";fitFont(x,o.r[0],560,82,48,800,BC);x.fillText(o.r[0],200,y+112);
+    x.globalAlpha=.92;fitFont(x,tagTx(o),560,36,24,700,IN);x.fillText(tagTx(o),200,y+165);
+    fitFont(x,`${o.fresh} ${T.cmNew} · ${nf(o.sunH)} ${T.hSun}`,560,34,24,600,IN);x.fillText(`${o.fresh} ${T.cmNew} · ${nf(o.sunH)} ${T.hSun}`,200,y+212);x.globalAlpha=1;
+    x.fillStyle="#d7263d";rr(x,820,y+55,160,140,24);x.fill();
+    x.fillStyle="#fff";x.font=`800 104px ${BC}`;x.textAlign="center";x.fillText(String(o.s),900,y+162);x.textAlign="left";
+  });
+  const l1=(hd?hd+" · ":"")+"Snow Radar",l2=appUrl().replace(/^https?:\/\//,"").replace(/\/$/,"");
+  x.font=`700 46px ${IN}`;const w1=x.measureText(l1).width;x.font=`600 32px ${IN}`;const bw=Math.max(w1,x.measureText(l2).width)+90;
+  x.fillStyle="rgba(255,255,255,.94)";rr(x,(W-bw)/2,H-205,bw,150,40);x.fill();
+  x.fillStyle="#0b2a5c";x.textAlign="center";
+  x.font=`700 46px ${IN}`;x.fillText(l1,W/2,H-130);
+  x.font=`600 32px ${IN}`;x.globalAlpha=.75;x.fillText(l2,W/2,H-80);x.globalAlpha=1;x.textAlign="left";
+  cardBlob=await new Promise(r=>c.toBlob(r,"image/png"));
+  const img=$("#ttImg");if(img.src.startsWith("blob:"))URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(cardBlob);img.alt=T.top3+" "+lab.w;
 }
-$("#ttBtn").onclick=()=>{if(!DATA)return;card();$("#ttOv").classList.add("on")};
+$("#ttBtn").onclick=async()=>{if(!DATA)return;$("#ttOv").classList.add("on");await drawCard()};
 $("#ttClose").onclick=()=>$("#ttOv").classList.remove("on");
 $("#handle").value=store.get("sr-handle","");
-$("#handle").oninput=e=>{store.set("sr-handle",e.target.value);card()};
+let ht=null;$("#handle").oninput=e=>{store.set("sr-handle",e.target.value);clearTimeout(ht);ht=setTimeout(drawCard,250)};
+$("#ttSave").onclick=async()=>{
+  if(!cardBlob)return;
+  const file=new File([cardBlob],"snow-radar-top3.png",{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Snow Radar"});return}}catch(e){if(e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(cardBlob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(T.saved);
+};
 
 // ---------- Klicks ----------
 document.addEventListener("click",e=>{
-  const d=e.target.closest("[data-d]"),f=e.target.closest("[data-f]"),fv=e.target.closest("[data-fav]"),hit=e.target.closest("[data-hit]");
-  if(e.target.classList.contains("ov")&&e.target.id==="ttOv")e.target.classList.remove("on");
+  const d=e.target.closest("[data-d]"),f=e.target.closest("[data-f]"),fv=e.target.closest("[data-fav]"),hit=e.target.closest("[data-hit]"),lg=e.target.closest("[data-lang]");
+  if(e.target.id==="ttOv")e.target.classList.remove("on");
+  if(lg){lang=lg.dataset.lang;store.set("sr-lang",lang);applyLang();if(DATA){render();setUpd()}return}
   if(hit){const h=hits[+hit.dataset.hit];setHome({name:h.name,lat:h.latitude,lon:h.longitude});return}
   if(!DATA)return;
   if(e.target.id==="detOv"||e.target.closest("#detClose")){closeDet();return}
@@ -451,18 +558,21 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDet();$("#ttOv").classList.remove("on");if(store.get("sr-asked",false))placeOv.classList.remove("on")}});
 
 // ---------- Start ----------
+function setUpd(){const u=new Date(DATA.updated);$("#upd").textContent=T.updated+" "+u.toLocaleDateString(T.locale,{day:"numeric",month:"short"})+", "+u.toLocaleTimeString(T.locale,{hour:"2-digit",minute:"2-digit"})}
+$("#placeName").textContent=home?homeName():T.setLoc;
 if(!home&&!store.get("sr-asked",false))openPlace();
 load().then(()=>{
+  store.set("sr-last",DATA);
   const ti=DATA.time.indexOf(localISO(new Date()));T0=ti>=3?ti:3;
   const today=new Date().getDay(),sat=DATA.time.findIndex((_,i)=>i>=T0&&dayInfo(i).dow===6);
   day=(today===0||today===6||sat<0)?T0:sat;
   if(filt==="FAV"&&!favs.size)filt="ALL";
-  if(!home&&!["ALL","FAV",...Object.keys(CN)].includes(filt))filt="ALL";
-  const u=new Date(DATA.updated);$("#upd").textContent="Updated: "+u.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+", "+u.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-  render();
+  if(!home&&!["ALL","FAV",...CC].includes(filt))filt="ALL";
+  setUpd();render();
 }).catch(err=>{
-  $("#out").innerHTML=`<p class="msg">Could not load weather data (${esc(err.message)}).<br><button class="btn" onclick="location.reload()">Try again</button></p>`;
+  $("#out").innerHTML=`<p class="msg">${esc(T.loadErr(err.message))}<br><button class="btn" onclick="location.reload()">${esc(T.retry)}</button></p>`;
 });
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
 </body>
